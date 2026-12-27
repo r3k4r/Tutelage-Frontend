@@ -1,6 +1,6 @@
-import Image from 'next/image'
 import Link from 'next/link'
 import { youtubeThumbnail } from '@/common/utils/youtube'
+import ResourceImage from './ResourceImage'
 
 /** Best image for a resource: explicit thumbnail, then YouTube still, then uploaded image. */
 export function resourceImage(item) {
@@ -16,7 +16,7 @@ export default function ResourceCard({ href, item }) {
     >
       <div className="relative h-48 w-full overflow-hidden bg-muted">
         {image && (
-          <Image
+          <ResourceImage
             src={image}
             alt=""
             fill

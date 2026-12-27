@@ -13,7 +13,7 @@ export const Footer = () => {
   // Main navigation links
   const mainLinks = [
     { name: "Home", href: "/" },
-    { name: "About Us", href: "/aboutus" },
+    { name: "About Us", href: "/about-us" },
     { name: "Contact Us", href: "/contact" },
   ]
 
@@ -39,23 +39,23 @@ export const Footer = () => {
     { name: "Story Library", href: "/esl-resources/stories" },
     { name: "Blog Library", href: "/esl-resources/blogs" },
     { name: "Video Library", href: "/esl-resources/videos" },
-    { name: "Audio Library", href: "/esl-resources/audiso" },
+    { name: "Audio Library", href: "/esl-resources/audios" },
   ]
 
   // Levels links
   const levelsLinks = [
-    { name: "A1 Level", href: "/levels/A1level" },
-    { name: "A2 Level", href: "/levels/A2level" },
-    { name: "B1 Level", href: "/levels/B1level" },
-    { name: "B2 Level", href: "/levels/B2level" },
-    { name: "C1 Level", href: "/levels/C1level" },
+    { name: "A1 Level", href: "/levels/a1" },
+    { name: "A2 Level", href: "/levels/a2" },
+    { name: "B1 Level", href: "/levels/b1" },
+    { name: "B2 Level", href: "/levels/b2" },
+    { name: "C1 Level", href: "/levels/c1" },
   ]
 
   // Tutelage Tests links
   const tutelageTestsLinks = [
-    { name: "Free Practice Tests", href: "/tutelage-tests/practicetests" },
-    { name: "Language Placement Test", href: "/tutelage-tests/languageplacement" },
-    { name: "International/Mock Tests", href: "/tutelage-tests/mockexams" },
+    { name: "Free Practice Tests", href: "/tutelage-tests/free-practice-test" },
+    { name: "Language Placement Test", href: "/tutelage-tests/language-placement" },
+    { name: "International/Mock Tests", href: "/tutelage-tests/mock-exam" },
   ]
 
   const socialLinks = [
@@ -220,7 +220,7 @@ export const Footer = () => {
                         href="tel:+9647501534240"
                         className="text-white hover:text-primary transition-colors duration-200 text-sm"
                       >
-                        (+964) 07501534340
+                        (+964) 07501534240
                       </a>
                       <a
                         href="tel:+9647701946364"

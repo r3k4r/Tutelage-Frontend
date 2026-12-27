@@ -1,3 +1,5 @@
+import { SITE_URL } from '@/common/utils/config';
+
 export default function robots() {
   return {
     rules: {
@@ -5,6 +7,6 @@ export default function robots() {
       allow: '/',
       disallow: '/api/',
     },
-    sitemap: 'https://tutelage.krd/sitemap.xml',
+    sitemap: `${SITE_URL}/sitemap.xml`,
   };
 }

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { BarChart, TrendingUp, Users, Eye, Loader2 } from "lucide-react"
 import Link from "next/link"
 import { useEffect, useState } from "react"
-import { API_URL } from '@/common/utils/config'
+import { api } from '@/common/utils/api'
 import AnalyticsChartSkeleton from "@/components/skeletons/AnalyticsChartSkeleton"
 
 const AnalyticsChart = () => {
@@ -20,26 +20,21 @@ const AnalyticsChart = () => {
 
 
 
-  // Use same API_URL helper as the main dashboard so endpoints are consistent
-
   useEffect(() => {
     const fetchAnalytics = async () => {
       try {
         setLoading(true)
         const [statsRes, dailyRes] = await Promise.all([
-          fetch(`${API_URL}/api/website-analytics/website-stats?days=realtime`),
-          fetch(`${API_URL}/api/website-analytics/daily-stats?days=7`)
+          api('/api/website-analytics/website-stats?days=realtime'),
+          api('/api/website-analytics/daily-stats?days=7')
         ])
 
         if (!statsRes.ok || !dailyRes.ok) {
           throw new Error('Failed to fetch analytics')
         }
 
-        const statsData = await statsRes.json()
-        const dailyDataRes = await dailyRes.json()
-
-        setStats(statsData.data)
-        setDailyData(dailyDataRes.data || [])
+        setStats(statsRes.data.data)
+        setDailyData(dailyRes.data.data || [])
       } catch (err) {
         setError(err.message)
       } finally {

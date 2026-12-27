@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { toast } from 'sonner'
 import { API_URL } from '@/common/utils/config'
+import { gradeQuiz } from '@/common/utils/quizScore'
 import { clearAttempt, loadAttempt, saveAttempt, secondsLeft } from '@/common/utils/quizAttempt'
 import { Loader2 } from 'lucide-react'
 import QuizStage from '@/components/pages/tutelage-tests/quiz/QuizStage'
@@ -72,6 +73,7 @@ export default function FreePracticeTestPage() {
   })
   const [score, setScore] = useState(0)
   const [level, setLevel] = useState('')
+  const [grading, setGrading] = useState(false)
 
   // Fetch quiz config and questions from API
   const [quizConfig, setQuizConfig] = useState(null)
@@ -235,41 +237,26 @@ export default function FreePracticeTestPage() {
     setStage('form')
   }
 
+  // Scores the test and fills in the results; on failure the form stays open so the student can retry
+  const showScore = async () => {
+    setGrading(true)
+    const result = await gradeQuiz(quizQuestions, answers)
+    if (!result) {
+      setGrading(false)
+      toast.error('Could not check your answers. Please try again.')
+      return null
+    }
+    setScore(result.percentage)
+    setLevel(result.level)
+    return result
+  }
+
   const handleFormSubmit = async (e) => {
     e.preventDefault()
     
-    let correct = 0
-    quizQuestions.forEach((q, idx) => {
-      if (answers[idx] === q.correctAnswer) correct++
-    })
-    
-    // ✅ Use ACTUAL number of questions fetched, not config limit
-    const totalQuestions = quizQuestions.length
-    const percentage = Math.round((correct / totalQuestions) * 100)
-    
-    // ✅ Dynamic level calculation based on percentage of fetched questions
-    let calculatedLevel = ''
-    const ranges = [
-      { min: 0, max: Math.floor(totalQuestions * 0.10), level: 'A1 Beginner' },
-      { min: Math.floor(totalQuestions * 0.10) + 1, max: Math.floor(totalQuestions * 0.30), level: 'A2 Pre-intermediate' },
-      { min: Math.floor(totalQuestions * 0.30) + 1, max: Math.floor(totalQuestions * 0.53), level: 'B1 Intermediate' },
-      { min: Math.floor(totalQuestions * 0.53) + 1, max: Math.floor(totalQuestions * 0.77), level: 'B2 Upper-Intermediate' },
-      { min: Math.floor(totalQuestions * 0.77) + 1, max: Math.floor(totalQuestions * 0.90), level: 'C1 Advanced' },
-      { min: Math.floor(totalQuestions * 0.90) + 1, max: totalQuestions, level: 'C2 Proficient' }
-    ]
-    
-    for (const range of ranges) {
-      if (correct >= range.min && correct <= range.max) {
-        calculatedLevel = range.level
-        break
-      }
-    }
-    
-    if (!calculatedLevel) calculatedLevel = 'A1 Beginner'
-    
-    setScore(percentage)
-    setLevel(calculatedLevel)
-    
+    const result = await showScore()
+    if (!result) return
+
     try {
       const response = await fetch(`${API_URL}/api/enrollment/testresult`, {
         method: 'POST',
@@ -281,10 +268,10 @@ export default function FreePracticeTestPage() {
           phone: formData.phone,
           country: formData.country,
           yearOfBirth: formData.yearOfBirth,
-          score: percentage,
-          level: calculatedLevel,
-          totalQuestions: totalQuestions,
-          correctAnswers: correct
+          score: result.percentage,
+          level: result.level,
+          totalQuestions: result.total,
+          correctAnswers: result.correct
         })
       })
 
@@ -298,41 +285,13 @@ export default function FreePracticeTestPage() {
       toast.error('Could not send email, but you can still view your results.')
     }
 
+    setGrading(false)
     setStage('results')
   }
 
   const handleSkipForm = async () => {
-    let correct = 0
-    quizQuestions.forEach((q, idx) => {
-      if (answers[idx] === q.correctAnswer) correct++
-    })
-    
-    // ✅ Use ACTUAL number of questions fetched
-    const totalQuestions = quizQuestions.length
-    const percentage = Math.round((correct / totalQuestions) * 100)
-    
-    let calculatedLevel = ''
-    const ranges = [
-      { min: 0, max: Math.floor(totalQuestions * 0.10), level: 'A1 Beginner' },
-      { min: Math.floor(totalQuestions * 0.10) + 1, max: Math.floor(totalQuestions * 0.30), level: 'A2 Pre-intermediate' },
-      { min: Math.floor(totalQuestions * 0.30) + 1, max: Math.floor(totalQuestions * 0.53), level: 'B1 Intermediate' },
-      { min: Math.floor(totalQuestions * 0.53) + 1, max: Math.floor(totalQuestions * 0.77), level: 'B2 Upper-Intermediate' },
-      { min: Math.floor(totalQuestions * 0.77) + 1, max: Math.floor(totalQuestions * 0.90), level: 'C1 Advanced' },
-      { min: Math.floor(totalQuestions * 0.90) + 1, max: totalQuestions, level: 'C2 Proficient' }
-    ]
-    
-    for (const range of ranges) {
-      if (correct >= range.min && correct <= range.max) {
-        calculatedLevel = range.level
-        break
-      }
-    }
-    
-    if (!calculatedLevel) calculatedLevel = 'A1 Beginner'
-    
-    setScore(percentage)
-    setLevel(calculatedLevel)
-
+    if (!(await showScore())) return
+    setGrading(false)
     setStage('results')
   }
 
@@ -469,13 +428,14 @@ export default function FreePracticeTestPage() {
                 type="submit" 
                 size="lg" 
                 className="flex-1 cursor-pointer"
-                disabled={!formData.firstName || !formData.lastName || !formData.email}
+                disabled={grading || !formData.firstName || !formData.lastName || !formData.email}
               >
-                📧 Send Results & View
+                {grading ? <><Loader2 className="animate-spin" /> Checking your answers…</> : '📧 Send Results & View'}
               </Button>
               <Button 
                 type="button"
                 onClick={handleSkipForm}
+                disabled={grading}
                 variant="outline" 
                 size="lg" 
                 className="flex-1 cursor-pointer"
