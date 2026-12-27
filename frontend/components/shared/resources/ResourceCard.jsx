@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import { youtubeThumbnail } from '@/common/utils/youtube'
-import ResourceImage from './ResourceImage'
+import ResourceImage from '@/components/app/ResourceImage'
 
 /** Best image for a resource: explicit thumbnail, then YouTube still, then uploaded image. */
 export function resourceImage(item) {

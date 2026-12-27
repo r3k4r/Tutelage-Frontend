@@ -1,4 +1,4 @@
-import Image from 'next/image'
+import ResourceImage from '@/components/app/ResourceImage'
 
 /**
  * Page title, optional wide hero image and intro text — the header block of
@@ -11,7 +11,7 @@ export default function PageHero({ title, image, imageAlt = '', action, children
       <h1 className="min-w-0 break-words text-2xl font-bold text-foreground sm:text-4xl lg:text-5xl">{title}</h1>
       {image && (
         <div className="relative h-56 w-full overflow-hidden rounded-lg shadow-lg sm:h-80 md:h-96 lg:h-[28rem]">
-          <Image src={image} alt={imageAlt} fill priority className="object-cover" sizes="(max-width: 1280px) 100vw, 1280px" />
+          <ResourceImage src={image} alt={imageAlt} fill priority className="object-cover" sizes="(max-width: 1280px) 100vw, 1280px" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
         </div>
       )}
