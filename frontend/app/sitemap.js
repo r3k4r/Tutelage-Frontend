@@ -1,5 +1,7 @@
+import { SITE_URL } from '@/common/utils/config';
+
 export default function sitemap() {
-  const baseUrl = 'https://tutelage.krd';
+  const baseUrl = SITE_URL;
 
   return [
     // Home - Highest Priority

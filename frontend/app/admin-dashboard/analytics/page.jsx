@@ -22,7 +22,7 @@ import Link from "next/link"
 import { useEffect, useState } from "react"
 import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
-import { API_URL } from '@/common/utils/config'
+import { api } from '@/common/utils/api'
 import AnalyticsPageSkeleton from "@/components/skeletons/AnalyticsPageSkeleton"
 
 
@@ -60,29 +60,20 @@ const AnalyticsPage = () => {
         const chartDays = custom ? rangeDays(dateRange) : isAllTime ? 365 : Math.min(isRealtime ? 7 : (typeof dateRange === 'number' ? dateRange : 30), 30)
         
         const [statsRes, dailyRes, pagesRes, devicesRes, countriesRes] = await Promise.all([
-          fetch(`${API_URL}/api/website-analytics/website-stats?days=${daysParam}${rangeQuery}`),
-          fetch(`${API_URL}/api/website-analytics/daily-stats?days=${chartDays}${rangeQuery}`),
-          fetch(`${API_URL}/api/website-analytics/top-pages?limit=5&days=${daysParam}${rangeQuery}`),
-          fetch(`${API_URL}/api/website-analytics/device-stats?days=${daysParam}${rangeQuery}`),
-          fetch(`${API_URL}/api/website-analytics/country-stats?limit=5&days=${daysParam}${rangeQuery}`)
+          api(`/api/website-analytics/website-stats?days=${daysParam}${rangeQuery}`),
+          api(`/api/website-analytics/daily-stats?days=${chartDays}${rangeQuery}`),
+          api(`/api/website-analytics/top-pages?limit=5&days=${daysParam}${rangeQuery}`),
+          api(`/api/website-analytics/device-stats?days=${daysParam}${rangeQuery}`),
+          api(`/api/website-analytics/country-stats?limit=5&days=${daysParam}${rangeQuery}`)
         ])
 
-        if (!statsRes.ok) console.error('failed to fetch stats');
-        
+        if (!statsRes.ok) throw new Error(statsRes.message)
 
-        const [statsData, dailyDataRes, pagesData, devicesData, countriesData] = await Promise.all([
-          statsRes.json(),
-          dailyRes.json(),
-          pagesRes.json(),
-          devicesRes.json(),
-          countriesRes.json()
-        ])
-
-        setStats(statsData.data)
-        setDailyData(dailyDataRes.data || [])
-        setTopPages(pagesData.data || [])
-        setDeviceStats(devicesData.data || [])
-        setCountries(countriesData.data || [])
+        setStats(statsRes.data.data)
+        setDailyData(dailyRes.data?.data || [])
+        setTopPages(pagesRes.data?.data || [])
+        setDeviceStats(devicesRes.data?.data || [])
+        setCountries(countriesRes.data?.data || [])
       } catch (err) {
         console.error('Error fetching analytics:', err)
         setError(err.message)

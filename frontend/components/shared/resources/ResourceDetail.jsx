@@ -1,6 +1,5 @@
 'use client'
 
-import Image from 'next/image'
 import Link from 'next/link'
 import { useParams, useRouter } from 'next/navigation'
 import { ArrowLeft, FileQuestion } from 'lucide-react'
@@ -13,6 +12,7 @@ import SingleSourceCTA from '@/components/shared/cta/SingleSourceCTA'
 import Collapsible from '@/components/app/Collapsible'
 import PageHero from '@/components/app/PageHero'
 import { resourceImage } from '@/components/shared/resources/ResourceCard'
+import ResourceImage from '@/components/shared/resources/ResourceImage'
 import { usePdfModal } from '@/hooks/usePdfModal'
 import { useResource } from '@/hooks/useResource'
 import { youtubeEmbedUrl } from '@/common/utils/youtube'
@@ -189,7 +189,7 @@ function TextBox({ title, text, image, footer }) {
       <h2 className="border-b bg-card px-6 py-4 text-2xl font-bold text-foreground sm:text-3xl">{title}</h2>
       <div className="px-6 py-6">
         {image && (
-          <Image src={image} alt="" width={1200} height={600} className="mb-6 h-auto w-full rounded object-cover" />
+          <ResourceImage src={image} alt="" width={1200} height={600} className="mb-6 h-auto w-full rounded object-cover" />
         )}
         {text && <div className="max-w-none whitespace-pre-wrap text-lg leading-relaxed text-foreground">{text}</div>}
         {footer && <p className="mt-4 text-sm text-muted-foreground">{footer}</p>}

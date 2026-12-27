@@ -1,3 +1,5 @@
+import { SITE_URL } from './config';
+
 export const constructMetadata = ({
   title,
   description,
@@ -17,9 +19,9 @@ export const constructMetadata = ({
   const finalKeywords = keywords || seoFallback.keywords;
   const imageUrl = ogImage.startsWith("http")
     ? ogImage
-    : `https://tutelage.krd${ogImage}`;
+    : `${SITE_URL}${ogImage}`;
 
-  const url = `https://tutelage.krd${path}`;
+  const url = `${SITE_URL}${path}`;
 
   return {
     title: finalTitle,

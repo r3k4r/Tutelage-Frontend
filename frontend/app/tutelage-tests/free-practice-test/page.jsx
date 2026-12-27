@@ -266,7 +266,7 @@ function FAQSection({ stats }) {
           {[
             {
               question: 'How long does the test take?',
-              answer: 'The test takes approximately 30 minutes to complete.'
+              answer: `The test takes up to ${stats.timeLimitMinutes} minutes to complete.`
             },
             {
               question: 'How many questions are there?',
