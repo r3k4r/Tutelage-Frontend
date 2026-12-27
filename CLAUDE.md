@@ -100,3 +100,5 @@ Pages export `metadata` from `constructMetadata({ title, description, path, ogIm
 ## Env (`frontend/.env.example`)
 
 `JWT_SECRET` (must equal the backend's), `NEXT_PUBLIC_BASE_URL`, `NEXT_PUBLIC_BASE_URL_PROD`, `NEXT_PUBLIC_GA_MEASUREMENT_ID`.
+
+Both repositories are public: never commit secrets. Before starting work, and if one is ever committed, follow `docs/secrets-checklist.md`.
